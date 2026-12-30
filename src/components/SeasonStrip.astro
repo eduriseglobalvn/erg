@@ -1,0 +1,58 @@
+---
+// Holiday wishes above the menu on every page, one at a time; hidden outside holidays.
+// The look itself (palette, mai branch on the menu, Noel scene on the home page) follows <html data-season>, set before paint in Base.astro.
+---
+<aside class="ss" aria-label="Lời chúc mùa lễ">
+  <p class="container"><span data-season-greet>Chúc mừng năm mới</span></p>
+</aside>
+
+<script>
+  import { canChi } from '@/lib/season';
+  const season = document.documentElement.dataset.season ?? 'none';
+  const now = new Date(), y = now.getFullYear(), dec = now.getMonth() === 11;
+  // Tết falls in Jan/Feb; a ?season=tet preview later in the year greets the coming Tết.
+  const tetYear = y + (now.getMonth() > 5 ? 1 : 0);
+  const daysLeft = Math.ceil((+new Date(y + 1, 0, 1) - +now) / 864e5);
+  const WISHES: Record<string, string[]> = {
+    newyear: [
+      dec ? `Còn ${daysLeft} ngày nữa là đến năm mới ${y + 1}` : `Chúc mừng năm mới ${y}`,
+      'Chúc bạn một năm mới mạnh khỏe, bình an',
+      'Chúc các em học giỏi, thi đâu đậu đó',
+      'Chúc quý phụ huynh vạn sự như ý',
+      'Chúc mọi nhà ấm êm, tràn đầy tiếng cười',
+    ],
+    tet: [
+      `Chúc mừng năm mới ${canChi(tetYear)}`,
+      'An khang thịnh vượng, vạn sự như ý',
+      'Chúc các em chăm ngoan, học giỏi, mau lớn',
+      'Chúc gia đình sum vầy, xuân về đầy nhà',
+      'Chúc thầy cô và phụ huynh dồi dào sức khỏe',
+    ],
+    noel: ['Giáng sinh an lành', 'Chúc gia đình bạn một mùa Giáng sinh ấm áp', 'Chúc các em có món quà mình mong ước'],
+    hungvuong: ['Giỗ Tổ Hùng Vương, mùng 10 tháng 3', 'Chúc bạn và gia đình những ngày sum họp ấm áp'],
+    thongnhat: ['Mừng lễ 30/4 và 1/5', 'Chúc bạn kỳ nghỉ lễ vui vẻ, bình an'],
+    thieunhi: ['Chúc mừng Quốc tế Thiếu nhi 1/6', 'Chúc các em một mùa hè thật vui', 'Chúc các em luôn khỏe mạnh, ham học hỏi'],
+    quockhanh: ['Mừng Quốc khánh 2/9', 'Chúc bạn và gia đình kỳ nghỉ lễ vui vẻ, bình an'],
+    trungthu: ['Vui Tết Trung thu', 'Chúc các em một mùa trăng thật vui', 'Chúc mọi nhà đoàn viên, ấm áp'],
+    nhagiao: ['Mừng ngày Nhà giáo Việt Nam 20/11', 'Chúc thầy cô dồi dào sức khỏe, hạnh phúc', 'ERG tri ân những người thầy, người cô'],
+  };
+  const el = document.querySelector<HTMLElement>('[data-season-greet]')!;
+  const list = WISHES[season];
+  if (list) {
+    let i = 0;
+    el.textContent = list[0];
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+      if (el.matches(':hover')) return;
+      el.style.opacity = '0';
+      setTimeout(() => { i = (i + 1) % list.length; el.textContent = list[i]; el.style.opacity = ''; }, 300);
+    }, 5000);
+  }
+</script>
+
+<style>
+  .ss { display: none; background: var(--primary); color: #FFFFFF; font-size: 16px; font-weight: 600; line-height: 1.45; }
+  :global(:root[data-season]:not([data-season='none'])) .ss { display: block; }
+  .ss p { display: flex; align-items: center; justify-content: center; min-height: 40px; text-align: center; }
+  .ss span { transition: opacity 300ms var(--ease); }
+  @media (max-width: 767px) { .ss { font-size: 14px; } .ss p { min-height: 36px; } }
+</style>

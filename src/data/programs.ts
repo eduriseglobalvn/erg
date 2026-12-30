@@ -1,5 +1,9 @@
-// Mock content per programme group. Only `tin-hoc-quoc-te` has real copy from the design; the other groups use bracketed placeholders.
-import { PROGRAMS, type Program } from '@/data/site';
+// Content per programme group. `tin-hoc-quoc-te` is written here; the other groups carry old-site copy from src/data/groups/<slug>.ts, and a group without a file falls back to bracketed placeholders.
+import type { ImageMetadata } from 'astro';
+import { PROGRAMS, CONTACT, type Program } from '@/data/site';
+import truc from '@/assets/teachers/ngoxuantruc.jpg';
+import nha from '@/assets/teachers/tranthanhnha.jpg';
+import tuan from '@/assets/teachers/trantuongtuan.jpg';
 
 export type Topic = 'all' | 'quocte' | 'mos' | 'mos3';
 export type Course = {
@@ -13,7 +17,7 @@ export type Course = {
   faqs: { q: string; a: string }[];
 };
 export type Stage = { month: string; title: string; text: string; chips: string[] };
-export type Teacher = { name: string; years: string; role: string; certs: string[]; quote: string };
+export type Teacher = { name: string; years: string; role: string; certs: string[]; quote: string; photo: ImageMetadata };
 export type Group = {
   topic: Topic;
   why: { title: string; text: string }[];
@@ -34,6 +38,14 @@ export type Group = {
   standards: { title: string; text: string }[];
 };
 
+// Old-site copy for one group; fromCopy adds the shared parts (teachers, fee, exam rows, CTAs).
+export type CourseCopy = Pick<Course, 'slug' | 'title' | 'level' | 'text' | 'facts' | 'overviewTitle' | 'overview' | 'targets' | 'modules' | 'levels' | 'examIntro' | 'benefits' | 'faqs'> & { duration: string; issuer: string };
+export type GroupCopy = Pick<Group, 'why' | 'whyTitle' | 'whyText' | 'coursesTitle' | 'steps' | 'stepsTitle' | 'stepsText' | 'certsHeading' | 'certsText' | 'certs'> & {
+  courses: CourseCopy[];
+  roadmap: Pick<Group['roadmap'], 'text' | 'eyebrow' | 'heading' | 'lead' | 'stages' | 'rows'>;
+  standardsCert: string;
+};
+
 export const WHY_ICONS = [
   'M12 3a5 5 0 1 0 0 10a5 5 0 0 0 0-10z M9 12.5L8 21l4-2l4 2l-1-8.5',
   'M5 21V4 M5 4h11l-2 4l2 4H5',
@@ -46,8 +58,16 @@ export const STANDARD_ICONS = [
   'M12 3l8 3v6c0 4.5-3.2 8-8 9c-4.8-1-8-4.5-8-9V6z M9 12l2 2l4-4',
 ];
 
-const teacher = (): Teacher => ({ name: '[TÊN GIÁO VIÊN]', years: '[SỐ NĂM]', role: '[CHỨC DANH]', certs: ['[CHỨNG CHỈ]', '[CHỨNG CHỈ]'], quote: '[CÂU TRÍCH / TRIẾT LÝ GIẢNG DẠY]' });
-const teachers8 = () => Array.from({ length: 8 }, teacher);
+// ERG's teaching team from the old site (src/mocks/constants.ts and the teacher photo cards); every programme shows the same team.
+const TEACHERS: Teacher[] = [
+  { name: 'Thầy Ngô Xuân Trúc', years: '5+ năm', role: 'Kỹ sư CNTT', certs: ['IC3 GS6', 'MOS', 'CNTT cơ bản'], quote: 'Mỗi một học sinh đều là một câu chuyện riêng, vai trò của tôi là người lắng nghe, đồng hành cùng các em.', photo: truc },
+  { name: 'Thầy Trần Tướng Tuấn', years: '8+ năm', role: 'Kỹ sư CNTT', certs: ['Lập trình', 'IC3 Spark', 'MOS Expert'], quote: 'Công nghệ chỉ là một công cụ. Nhiệm vụ của chúng tôi là giúp các em làm chủ những công cụ đó trong tương lai.', photo: tuan },
+  { name: 'Thầy Trần Thanh Nhã', years: '6+ năm', role: 'Kỹ sư CNTT', certs: ['Scratch', 'IC3 Spark', 'Tin học cơ bản'], quote: 'Công nghệ không chỉ hiện diện trong lớp học, mà còn trở thành một phần trong tư duy và hành động.', photo: nha },
+];
+const TEACHERS_LEAD = 'Đội ngũ kỹ sư CNTT nhiều năm giảng dạy IC3, MOS, tin học cơ bản và lập trình cho học sinh, đồng hành cùng học viên từ buổi học đầu tiên đến khi hoàn thành chứng chỉ.';
+// No fee or exam schedule is published; send visitors to the hotline instead of a bracket.
+const FEE = `Liên hệ ${CONTACT.hotline}`;
+const EXAM_ROWS = (issuer: string) => [{ label: 'Đơn vị cấp chứng chỉ', value: issuer }, { label: 'Lệ phí thi', value: /Certiport|Microsoft/.test(issuer) ? 'Theo biểu phí của IIG Việt Nam' : `Liên hệ ${CONTACT.hotline}` }, { label: 'Lịch thi gần nhất', value: `Liên hệ ${CONTACT.hotline}` }];
 const standards = (third: string) => [
   { title: 'Giảng viên chuyên gia', text: 'Đội ngũ giảng viên giàu kinh nghiệm thực chiến, có chứng chỉ sư phạm quốc tế và tận tâm với học viên.' },
   { title: 'Thực hành chuyên sâu', text: 'Thời lượng thực hành chiếm 70%, học trên dự án thực tế giúp học viên thành thạo kỹ năng ngay tại lớp.' },
@@ -62,13 +82,13 @@ const faqs = (first: { q: string; a: string }) => [
 function placeholderCourse(p: Program, slug: string, over: Partial<Course> = {}): Course {
   return {
     slug, title: '[Tên khóa học]', level: '[Đối tượng]', text: '[Mô tả ngắn khóa học]', facts: '[Thông tin nhanh]', photo: 'Ảnh: lớp học', tag: p.title, topic: 'all',
-    heroFacts: [{ label: 'Đối tượng', value: '[ĐỐI TƯỢNG]' }, { label: 'Cấp độ', value: '[CẤP ĐỘ]' }, { label: 'Thời lượng', value: '[THỜI LƯỢNG]' }, { label: 'Học phí', value: '[HỌC PHÍ]' }],
+    heroFacts: [{ label: 'Đối tượng', value: '[ĐỐI TƯỢNG]' }, { label: 'Cấp độ', value: '[CẤP ĐỘ]' }, { label: 'Thời lượng', value: '[THỜI LƯỢNG]' }, { label: 'Học phí', value: FEE }],
     overviewTitle: '[Tiêu đề tổng quan khóa học]', overview: '[Mô tả tổng quan khóa học]',
     targets: ['[ĐỐI TƯỢNG HỌC VIÊN 1]', '[ĐỐI TƯỢNG HỌC VIÊN 2]', '[ĐỐI TƯỢNG HỌC VIÊN 3]'],
     modules: [1, 2, 3].map((i) => ({ title: `[Mô-đun ${i}]`, text: '[Mô tả mô-đun]' })),
     levels: [1, 2, 3].map((i) => ({ title: `[Cấp độ ${i}]`, text: '[Mô tả cấp độ]' })),
     examIntro: '[Thông tin kỳ thi và chứng chỉ – ERG cung cấp]', benefits: ['[Quyền lợi 1]', '[Quyền lợi 2]', '[Quyền lợi 3]'],
-    examRows: [{ label: 'Đơn vị cấp chứng chỉ', value: '[ĐƠN VỊ CẤP]' }, { label: 'Lệ phí thi', value: '[LỆ PHÍ THI]' }, { label: 'Lịch thi gần nhất', value: '[NGÀY THI]' }],
+    examRows: EXAM_ROWS('[ĐƠN VỊ CẤP]'),
     faqs: faqs({ q: '[CÂU HỎI THƯỜNG GẶP 1]', a: '[CÂU TRẢ LỜI – ERG CUNG CẤP]' }),
     ...over,
   };
@@ -92,30 +112,46 @@ function placeholderGroup(p: Program): Group {
       rows: [1, 2, 3, 4].map((i) => ({ stage: `[Giai đoạn ${i}]`, time: '[THỜI GIAN]', focus: '[TRỌNG TÂM]', check: '[ĐÁNH GIÁ]', out: '[KẾT QUẢ ĐẦU RA]' })),
       ctaTitle: 'Nhận lộ trình phù hợp với con bạn', ctaText: 'ERG kiểm tra năng lực đầu vào miễn phí và tư vấn lộ trình cá nhân hóa theo độ tuổi và mục tiêu chứng chỉ.',
     },
-    teachersHeading: `Giáo viên ${p.title}`, teachersLead: '[Giới thiệu đội ngũ giáo viên của nhóm chương trình]',
-    teachers: teachers8(),
+    teachersHeading: `Giáo viên ${p.title}`, teachersLead: TEACHERS_LEAD,
+    teachers: TEACHERS,
     standards: standards('[Mô tả chứng chỉ – ERG cung cấp]'),
   };
 }
 
+function fromCopy(p: Program, c: GroupCopy): Group {
+  const base = placeholderGroup(p);
+  return {
+    ...base, ...c,
+    courses: c.courses.map(({ duration, issuer, ...k }) => ({
+      ...k, photo: `Ảnh: lớp học ${k.title}`, tag: p.title, topic: 'all',
+      heroFacts: [{ label: 'Đối tượng', value: k.level }, { label: 'Cấp độ', value: k.facts }, { label: 'Thời lượng', value: duration }, { label: 'Học phí', value: FEE }],
+      examRows: EXAM_ROWS(issuer),
+    })),
+    roadmap: { ...base.roadmap, ...c.roadmap },
+    standards: standards(c.standardsCert),
+  };
+}
+const COPY = import.meta.glob<GroupCopy>('./groups/*.ts', { eager: true, import: 'default' });
+
 const quocte: Group = (() => {
   const p = PROGRAMS[0];
-  const ic3 = (slug: string, title: string, level: string, text: string, facts: string, photo: string, certs: string[]) =>
+  // IC3 copy from the old IC3GS6CourseContent and IC3SparkCourseContent components.
+  const ic3 = (slug: string, title: string, level: string, text: string, facts: string, photo: string, over: Partial<Course>) =>
     placeholderCourse(p, slug, {
       title, level, text, facts, photo, tag: 'Tin học quốc tế', topic: 'quocte',
-      heroFacts: [{ label: 'Đối tượng', value: level }, { label: 'Cấp độ', value: facts }, { label: 'Thời lượng', value: '[THỜI LƯỢNG]' }, { label: 'Học phí', value: '[HỌC PHÍ]' }],
-      overviewTitle: title, overview: text,
-      levels: certs.map((c) => ({ title: c, text: '[Mô tả cấp độ]' })),
-      examRows: [{ label: 'Đơn vị cấp chứng chỉ', value: 'Certiport (Hoa Kỳ)' }, { label: 'Lệ phí thi', value: '[LỆ PHÍ THI]' }, { label: 'Lịch thi gần nhất', value: '[NGÀY THI]' }],
+      heroFacts: [{ label: 'Đối tượng', value: level }, { label: 'Cấp độ', value: facts }, { label: 'Thời lượng', value: 'Luyện thi cấp tốc: 10 tuần / 30 buổi' }, { label: 'Học phí', value: FEE }],
+      overviewTitle: title, examRows: EXAM_ROWS('Certiport (Hoa Kỳ)'),
+      examIntro: 'Chứng chỉ do Certiport (Hoa Kỳ) cấp. Lịch thi, lệ phí thi và hình thức thi do ERG thông báo theo từng đợt.',
+      ...over,
     });
   const mos: Course = {
     slug: 'mos', title: 'Microsoft Office Specialist (MOS)', level: 'THPT & Đại học',
     text: 'Chứng chỉ tin học văn phòng quốc tế do Microsoft cấp, có giá trị sử dụng trên toàn cầu.',
     facts: 'Word · Excel · PowerPoint · Outlook · Access', photo: 'Ảnh: lớp học MOS', tag: 'Tin học văn phòng', topic: 'mos',
-    heroFacts: [{ label: 'Đối tượng', value: 'THPT & Đại học' }, { label: 'Cấp độ', value: 'Specialist · Expert · Master' }, { label: 'Thời lượng', value: '[THỜI LƯỢNG]' }, { label: 'Học phí', value: '[HỌC PHÍ]' }],
+    heroFacts: [{ label: 'Đối tượng', value: 'THPT & Đại học' }, { label: 'Cấp độ', value: 'Specialist · Expert · Master' }, { label: 'Thời lượng', value: 'Luyện thi cấp tốc: 10 tuần / 30 buổi' }, { label: 'Học phí', value: FEE }],
     overviewTitle: 'Làm chủ bộ công cụ văn phòng của Microsoft',
     overview: 'MOS xác nhận kỹ năng sử dụng thành thạo từng ứng dụng văn phòng. Học viên học theo từng mô-đun, luyện thi trên phần mềm giả lập và thi chứng chỉ ngay tại ERG.',
-    targets: ['Học sinh THPT và sinh viên cần chứng chỉ tin học văn phòng quốc tế.', 'Sinh viên cần đáp ứng chuẩn đầu ra tin học của nhà trường.', 'Người đi làm muốn ứng dụng Word, Excel, PowerPoint hiệu quả hơn trong công việc.', '[ĐỐI TƯỢNG BỔ SUNG – ERG XÁC NHẬN]'],
+    targets: ['Học sinh THPT và sinh viên cần chứng chỉ tin học văn phòng quốc tế.', 'Sinh viên cần đáp ứng chuẩn đầu ra tin học của nhà trường.', 'Người đi làm muốn ứng dụng Word, Excel, PowerPoint hiệu quả hơn trong công việc.'],
     modules: [
       { title: 'MOS Word', text: 'Soạn thảo, định dạng và xử lý văn bản chuyên nghiệp.' },
       { title: 'MOS Excel', text: 'Tính toán, phân tích và trình bày dữ liệu hiệu quả.' },
@@ -130,8 +166,11 @@ const quocte: Group = (() => {
     ],
     examIntro: 'Chứng chỉ MOS có ba cấp độ. Lịch thi, lệ phí thi và hình thức thi do ERG thông báo theo từng đợt.',
     benefits: ['Ưu tiên xét tuyển Đại học', 'Chuẩn đầu ra sinh viên', 'Ứng dụng thực tế trong công việc'],
-    examRows: [{ label: 'Đơn vị cấp chứng chỉ', value: 'Microsoft' }, { label: 'Lệ phí thi', value: '[LỆ PHÍ THI]' }, { label: 'Lịch thi gần nhất', value: '[NGÀY THI]' }],
-    faqs: faqs({ q: 'MOS Master cần những điều kiện gì?', a: 'MOS Master là chứng chỉ cao nhất, dành cho người hoàn thành đủ 4 bài thi theo yêu cầu.' }),
+    examRows: EXAM_ROWS('Microsoft (qua Certiport)'),
+    faqs: [
+      { q: 'MOS Master cần những điều kiện gì?', a: 'MOS Master là chứng chỉ cao nhất, dành cho người hoàn thành đủ 4 bài thi theo yêu cầu.' },
+      { q: 'MOS có những cấp độ nào?', a: 'Ba cấp độ: Specialist cho từng ứng dụng, Expert nâng cao cho Word và Excel, và Master.' },
+    ],
   };
   return {
     topic: 'quocte',
@@ -146,8 +185,40 @@ const quocte: Group = (() => {
     coursesTitle: 'Ba chứng chỉ, ba độ tuổi',
     courses: [
       mos,
-      ic3('ic3-gs6', 'IC3 GS6', 'THCS', 'Chuẩn hóa năng lực công nghệ thông tin theo tiêu chuẩn toàn cầu mới nhất do Certiport (Hoa Kỳ) cấp.', '3 cấp độ · 7 chuyên đề trọng tâm', 'Ảnh: lớp học IC3 GS6', ['IC3 GS6 – Level 1', 'IC3 GS6 – Level 2', 'IC3 GS6 – Level 3']),
-      ic3('ic3-spark-gs6', 'IC3 Spark GS6', 'Tiểu học', 'Chứng chỉ tin học quốc tế khởi đầu cho trẻ em, xây nền tảng công nghệ đúng đắn và an toàn từ bậc Tiểu học.', '6 – 11 tuổi · Offline / Online', 'Ảnh: lớp học IC3 Spark', ['IC3 Spark GS6 – Level 1', 'IC3 Spark GS6 – Level 2']),
+      ic3('ic3-gs6', 'IC3 GS6', 'THCS', 'Chuẩn hóa năng lực công nghệ thông tin theo tiêu chuẩn toàn cầu mới nhất do Certiport (Hoa Kỳ) cấp.', '3 cấp độ · 7 chuyên đề trọng tâm', 'Ảnh: lớp học IC3 GS6', {
+        overview: 'Chương trình đào tạo chuẩn quốc tế, trang bị kiến thức và kỹ năng sử dụng máy tính, Internet và phần mềm văn phòng cơ bản. Đây là chuẩn đánh giá được công nhận toàn cầu và là thước đo năng lực công nghệ.',
+        targets: ['Học sinh THCS, THPT cần nền tảng tin học chuẩn quốc tế.', 'Sinh viên cần chứng chỉ năng lực số cho học tập và hồ sơ nghề nghiệp.', 'Người đi làm muốn chuẩn hóa kỹ năng công nghệ căn bản.'],
+        modules: ['Công nghệ thông tin cơ bản', 'Công dân trong kỷ nguyên số', 'Quản lý và xử lý thông tin', 'Tư duy sáng tạo & tạo nội dung số', 'Giao tiếp và truyền thông số', 'Làm việc trực tuyến và cộng tác', 'An toàn và bảo mật thông tin'].map((title, i) => ({ title, text: `Chuyên đề ${i + 1} trong 7 chuyên đề trọng tâm của IC3 GS6.` })),
+        levels: [
+          { title: 'Level 1 – Nhập môn', text: 'Nắm vững các khái niệm cơ bản và yếu tố nền tảng về CNTT.' },
+          { title: 'Level 2 – Thực hành', text: 'Rèn luyện kỹ năng ứng dụng công nghệ vào thực tế và làm chủ các công cụ số thiết yếu.' },
+          { title: 'Level 3 – Nâng cao', text: 'Phát triển tư duy số chuyên sâu và năng lực vận hành công nghệ ở trình độ cao.' },
+        ],
+        benefits: ['Sử dụng máy tính và Internet an toàn, hiệu quả', 'Hiểu nền tảng phần cứng, phần mềm, dữ liệu và môi trường trực tuyến', 'Sẵn sàng thi chứng chỉ IC3 GS6 quốc tế'],
+        faqs: [
+          { q: 'IC3 GS6 gồm mấy cấp độ?', a: 'Ba cấp độ: Level 1 nhập môn, Level 2 thực hành và Level 3 nâng cao.' },
+          { q: 'Chứng chỉ IC3 GS6 do ai cấp?', a: 'Chứng chỉ do Certiport (Hoa Kỳ) cấp, theo chuẩn năng lực số toàn cầu.' },
+        ],
+      }),
+      ic3('ic3-spark-gs6', 'IC3 Spark GS6', 'Tiểu học', 'Chứng chỉ tin học quốc tế khởi đầu cho trẻ em, xây nền tảng công nghệ đúng đắn và an toàn từ bậc Tiểu học.', '6 – 11 tuổi · Offline / Online', 'Ảnh: lớp học IC3 Spark', {
+        overview: 'Chứng chỉ tin học quốc tế khởi đầu cho trẻ em, xây dựng nền tảng công nghệ đúng đắn và an toàn ngay từ bậc Tiểu học. Học sinh học máy tính từ những bước đầu tiên đến ứng xử có trách nhiệm trong môi trường số.',
+        targets: ['Học sinh Tiểu học từ 6 đến 11 tuổi.', 'Trẻ mới làm quen máy tính, cần nền tảng đúng đắn và an toàn.'],
+        modules: [
+          { title: 'Các khái niệm cơ bản', text: 'Phần cứng, phần mềm, hệ điều hành; các thao tác chuột, bàn phím cơ bản.' },
+          { title: 'Ứng dụng chủ chốt', text: 'Soạn thảo văn bản, bảng tính đơn giản; tạo bài trình chiếu đa phương tiện.' },
+          { title: 'Cuộc sống trực tuyến', text: 'Sử dụng email, trình duyệt web an toàn; quy tắc ứng xử và bảo vệ danh tính số.' },
+        ],
+        levels: [
+          { title: 'Level 1 – Các khái niệm cơ bản', text: 'Học máy tính từ những bước đầu tiên.' },
+          { title: 'Level 2 – Ứng dụng chủ chốt', text: 'Nâng cao nhận thức và kỹ năng thực hành.' },
+          { title: 'Level 3 – Cuộc sống trực tuyến', text: 'Hiểu rõ trách nhiệm và đạo đức trong môi trường số.' },
+        ],
+        benefits: ['Tư duy logic và giải quyết vấn đề', 'Kỹ năng gõ phím 10 ngón chuẩn xác', 'Tự tin sử dụng Office để làm bài tập', 'Nhận biết và phòng tránh nguy hiểm trên mạng', 'Bước đệm vững chắc để học lập trình sau này'],
+        faqs: [
+          { q: 'IC3 Spark dành cho độ tuổi nào?', a: 'Học sinh Tiểu học từ 6 đến 11 tuổi, học offline hoặc online.' },
+          { q: 'Trước khi học có kiểm tra đầu vào không?', a: 'Có. ERG kiểm tra năng lực đầu vào miễn phí và tư vấn lộ trình cá nhân hóa.' },
+        ],
+      }),
     ],
     steps: [
       { month: 'Tháng 9 – 10', title: 'Khởi động năm học', text: 'Bắt đầu giảng dạy nội dung chương trình học kỳ 1 theo khung chuẩn.' },
@@ -161,7 +232,7 @@ const quocte: Group = (() => {
     certs: [
       { title: 'MOS Specialist · Expert · Master', text: 'Ba cấp độ, từ chứng chỉ cơ bản từng ứng dụng đến Master khi hoàn thành đủ 4 bài thi.' },
       { title: 'IC3 GS6 – Level 1, 2, 3', text: 'Bảy chuyên đề năng lực số, do Certiport (Hoa Kỳ) cấp, giá trị vĩnh viễn trên toàn cầu.' },
-      { title: 'IC3 Spark GS6 – Level 1, 2', text: 'Khái niệm cơ bản và kỹ năng thực hành dành cho học sinh Tiểu học.' },
+      { title: 'IC3 Spark GS6 – Level 1, 2, 3', text: 'Khái niệm cơ bản, ứng dụng chủ chốt và cuộc sống trực tuyến dành cho học sinh Tiểu học.' },
     ],
     ctaTitle: 'Kiểm tra năng lực đầu vào miễn phí', ctaText: 'ERG tư vấn lộ trình cá nhân hóa theo độ tuổi, nền tảng và mục tiêu chứng chỉ của bạn.',
     roadmap: {
@@ -190,12 +261,12 @@ const quocte: Group = (() => {
     },
     teachersHeading: 'Giáo viên luyện thi IC3 GS6, IC3 Spark và MOS',
     teachersLead: 'Gặp gỡ đội ngũ giáo viên ERG phụ trách luyện thi IC3 GS6, IC3 Spark và MOS, đồng hành cùng học viên từ làm quen công cụ thi đến khi hoàn thành chứng chỉ quốc tế.',
-    teachers: teachers8(),
+    teachers: TEACHERS,
     standards: standards('Hỗ trợ thi và cấp các chứng chỉ Quốc tế (MOS, IC3) và Quốc gia, có giá trị trọn đời trên toàn cầu.'),
   };
 })();
 
 export const GROUPS: Record<string, Group> = Object.fromEntries(
-  PROGRAMS.map((p) => [p.slug, p.slug === 'tin-hoc-quoc-te' ? quocte : placeholderGroup(p)]),
+  PROGRAMS.map((p) => [p.slug, p.slug === 'tin-hoc-quoc-te' ? quocte : COPY[`./groups/${p.slug}.ts`] ? fromCopy(p, COPY[`./groups/${p.slug}.ts`]) : placeholderGroup(p)]),
 );
 export const programOf = (slug: string) => PROGRAMS.find((p) => p.slug === slug)!;

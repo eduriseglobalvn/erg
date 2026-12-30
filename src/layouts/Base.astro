@@ -3,14 +3,18 @@
 import '@/styles/global.css';
 import SiteHeader from '@/components/SiteHeader.astro';
 import SiteFooter from '@/components/SiteFooter.astro';
+import SeasonStrip from '@/components/SeasonStrip.astro';
 import { FIXED, LUNAR, SEASONS } from '@/lib/season';
 import FloatingContact from '@/components/FloatingContact.astro';
-import { CONTACT, type NavKey } from '@/data/site';
+import { Font } from 'astro:assets';
+import { CONTACT, PLACES, PROGRAMS, type NavKey } from '@/data/site';
 import { BRAND, KEYWORDS, OG_IMAGE, LOGO } from '@/data/seo';
 
 interface Props {
   title: string; description?: string; active?: NavKey; image?: string; noindex?: boolean;
   keywords?: string[]; type?: 'website' | 'article'; schema?: Record<string, unknown>;
+  /** Path of the page that holds the same content, when it is not this one. */
+  canonicalPath?: string;
 }
 const {
   title,
@@ -21,20 +25,47 @@ const {
   keywords = KEYWORDS.main,
   type = 'website',
   schema,
+  canonicalPath,
 } = Astro.props;
-const fullTitle = title.includes(BRAND) ? title : `${title} | ${BRAND}`;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+// Google cuts titles near 65 characters: long ones take the short brand.
+const fullTitle = title.includes(BRAND) ? title : `${title} | ${title.length + BRAND.length > 62 ? 'ERG' : BRAND}`;
+// Addresses have no trailing slash (vercel.json redirects the other form).
+const path = Astro.url.pathname.replace(/(.)\/$/, '$1');
+const canonical = new URL(canonicalPath ?? path, Astro.site);
 const site = new URL('/', Astro.site).href;
+const postal = (a: string) => {
+  const cut = a.lastIndexOf(',');
+  return { '@type': 'PostalAddress', streetAddress: a.slice(0, cut), addressLocality: a.slice(cut + 1).trim(), addressCountry: 'VN' };
+};
 const org = {
   '@type': 'EducationalOrganization', '@id': `${site}#org`, name: BRAND, alternateName: ['ERG', 'Edurise Global'], url: site, logo: LOGO,
-  email: CONTACT.email, telephone: CONTACT.hotlineTel, sameAs: [CONTACT.facebook],
+  email: CONTACT.email, telephone: CONTACT.hotlineTel, sameAs: [CONTACT.facebook, 'https://www.youtube.com/@eduriseglobal'],
+  address: postal(PLACES[0].address),
   contactPoint: { '@type': 'ContactPoint', telephone: CONTACT.hotlineTel, contactType: 'customer service', areaServed: 'VN', availableLanguage: 'Vietnamese' },
 };
+const offices = PLACES.map((p) => ({
+  '@type': ['EducationalOrganization', 'LocalBusiness'], name: `ERG – ${p.name}`, parentOrganization: { '@id': `${site}#org` }, url: `${site}lien-he`,
+  image: LOGO, telephone: CONTACT.hotlineTel, email: p.email, address: postal(p.address),
+  ...(p.opens ? { openingHours: p.opens } : {}),
+}));
+// Breadcrumbs follow the address: each parent page that exists, then this page.
+const SECTIONS: Record<string, string> = {
+  '/linh-vuc-dao-tao': 'Lĩnh vực đào tạo', '/tin-tuc': 'Tin tức', '/tuyen-dung': 'Tuyển dụng',
+  ...Object.fromEntries(PROGRAMS.map((p) => [`/chuong-trinh/${p.slug}`, p.title])),
+};
+const parts = path.split('/').filter(Boolean);
+const trail = [
+  { name: 'Trang chủ', item: site },
+  ...parts.slice(0, -1).map((_, i) => `/${parts.slice(0, i + 1).join('/')}`).filter((u) => SECTIONS[u]).map((u) => ({ name: SECTIONS[u], item: new URL(u, Astro.site).href })),
+  { name: SECTIONS[path] ?? title, item: canonical.href },
+];
 const graph = [
   ...(Astro.url.pathname === '/' ? [org, {
     '@type': 'WebSite', '@id': `${site}#web`, url: site, name: BRAND, inLanguage: 'vi', publisher: { '@id': `${site}#org` },
     potentialAction: { '@type': 'SearchAction', target: `${site}tim-kiem?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
   }] : []),
+  ...(path === '/' || path === '/lien-he' ? offices : []),
+  ...(path !== '/' && !noindex ? [{ '@type': 'BreadcrumbList', itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, ...t })) }] : []),
   // Course wants a provider; Article wants an author and publisher.
   ...(schema ? [schema['@type'] === 'Course' ? { ...schema, provider: org } : { ...schema, author: org, publisher: org }] : []),
 ];
@@ -48,7 +79,7 @@ const graph = [
     <meta name="description" content={description} />
     <meta name="keywords" content={keywords.join(', ')} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={noindex ? 'noindex' : 'max-image-preview:large'} />
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={BRAND} />
     <meta property="og:locale" content="vi_VN" />
@@ -63,6 +94,7 @@ const graph = [
     <meta name="twitter:image" content={new URL(image, Astro.site)} />
     {graph.length > 0 && <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\u003c')} />}
     <link rel="icon" href="/iconerg.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-PF00V6RJDD"></script>
     <script is:inline>
       // Google Analytics, same property as the old site. Only the live domain reports, so local and preview builds stay out of the stats.
@@ -71,9 +103,7 @@ const graph = [
       if (/(^|\.)erg\.edu\.vn$/.test(location.hostname)) { gtag('js', new Date()); gtag('config', 'G-PF00V6RJDD'); }
     </script>
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" />
+    <Font cssVariable="--font-sans" preload={[{ subset: 'vietnamese', weight: 400 }, { subset: 'vietnamese', weight: 600 }]} />
     <script is:inline define:vars={{ FIXED, LUNAR, SEASONS }}>
       // Pick today's holiday look before first paint. ?season=tet previews any look.
       (function () {
@@ -100,6 +130,7 @@ const graph = [
   </head>
   <body>
     <a class="skip" href="#main">Bỏ qua điều hướng</a>
+    <SeasonStrip />
     <SiteHeader active={active} />
     <main id="main">
       <slot />
@@ -121,6 +152,6 @@ const graph = [
 </html>
 
 <style>
-  .skip { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 16px; border-radius: 12px; background: #FFFFFF; color: var(--navy); font-weight: 700; }
+  .skip { position: absolute; left: 12px; top: -80px; z-index: 100; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); color: var(--primary-text); font-weight: 600; }
   .skip:focus { top: 12px; }
 </style>

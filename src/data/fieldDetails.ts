@@ -1,4 +1,5 @@
-import { FIELDS, FIELD_GROUPS } from '@/data/site';
+import { FIELDS, FIELD_GROUPS, CONTACT } from '@/data/site';
+import { TRAINING } from '@/data/trainingFields';
 
 export type FieldDetail = {
   badge: string;
@@ -14,6 +15,18 @@ export type FieldDetail = {
   assessment: string;
   faq: { q: string; a: string }[];
   facts: { k: string; v: string }[];
+};
+
+// No fees or opening dates are published; these rows send visitors to the hotline instead.
+const ASK = [
+  { k: 'Học phí', v: `Liên hệ ${CONTACT.hotline}` },
+  { k: 'Khai giảng', v: 'Liên hệ để nhận lịch lớp gần nhất' },
+];
+
+// Facts known from the old site, per field slug.
+const FACTS: Record<string, { cert?: string; content?: string; time?: string }> = {
+  'ic3-gs6': { cert: 'IC3 Digital Literacy GS6 (Certiport, Hoa Kỳ)', content: 'Level 1 · Level 2 · Level 3', time: 'Luyện thi cấp tốc: 10 tuần / 30 buổi' },
+  'tin-hoc-co-ban-nang-cao': { cert: 'Chứng chỉ Ứng dụng CNTT cơ bản & nâng cao', content: 'Cơ bản · Nâng cao', time: 'Cơ bản 15 buổi · Nâng cao 10 buổi (tối 2 - 4 - 6)' },
 };
 
 const mos: FieldDetail = {
@@ -53,40 +66,42 @@ const mos: FieldDetail = {
     { k: 'Chứng chỉ', v: 'Microsoft Office Specialist' },
     { k: 'Nhóm', v: FIELD_GROUPS.cert },
     { k: 'Nội dung', v: 'Word · Excel · PowerPoint' },
-    { k: 'Thời lượng', v: '[THỜI LƯỢNG]' },
-    { k: 'Học phí', v: '[HỌC PHÍ]' },
-    { k: 'Khai giảng', v: '[NGÀY KHAI GIẢNG]' },
+    { k: 'Thời lượng', v: 'Luyện thi cấp tốc: 10 tuần / 30 buổi' },
+    ...ASK,
   ],
 };
 
-// Other fields: real title/text/who/group from FIELDS; the rest is a bracketed placeholder until content is supplied.
-const placeholder = (f: (typeof FIELDS)[number]): FieldDetail => ({
-  badge: f.title,
-  h1: f.title,
-  photoAlt: `Ảnh minh họa ${f.title}`,
-  photoLabel: `Ảnh: ${f.title}`,
-  heading: `${f.title} là gì?`,
-  overview: f.text,
-  highlights: ['[Điểm nổi bật 1]', '[Điểm nổi bật 2]', '[Điểm nổi bật 3]'],
-  audience: [f.who, '[Đối tượng 2]', '[Đối tượng 3]'],
-  modules: [1, 2, 3].map((n) => ({ title: `[Mô-đun ${n}]`, text: `[Nội dung mô-đun ${n}]` })),
-  outcomes: ['[Kết quả đầu ra 1]', '[Kết quả đầu ra 2]', '[Kết quả đầu ra 3]'],
-  assessment: '[Nội dung đánh giá & chuẩn đầu ra]',
-  faq: [
-    { q: `${f.title} phù hợp với ai?`, a: f.who },
-    { q: `Học ${f.title} tại ERG nhận được gì?`, a: '[Nội dung trả lời]' },
-    { q: `Làm sao để được tư vấn chương trình ${f.title}?`, a: 'Phụ huynh và học viên có thể liên hệ ERG qua Zalo 0938.830.098 để được tư vấn lộ trình phù hợp với mục tiêu, độ tuổi và nền tảng hiện tại.' },
-  ],
-  facts: [
-    { k: 'Chứng chỉ', v: '[TÊN CHỨNG CHỈ]' },
-    { k: 'Nhóm', v: FIELD_GROUPS[f.group] },
-    { k: 'Nội dung', v: '[NỘI DUNG]' },
-    { k: 'Thời lượng', v: '[THỜI LƯỢNG]' },
-    { k: 'Học phí', v: '[HỌC PHÍ]' },
-    { k: 'Khai giảng', v: '[NGÀY KHAI GIẢNG]' },
-  ],
-});
+// Other fields: copy from the old site (trainingFields.ts); facts we have no source for are left as brackets.
+const fromOld = (f: (typeof FIELDS)[number]): FieldDetail => {
+  const t = TRAINING[f.slug];
+  const x = FACTS[f.slug] ?? {};
+  return {
+    badge: t.badge,
+    h1: f.title,
+    photoAlt: `Ảnh minh họa ${f.title}`,
+    photoLabel: `Ảnh: ${f.title}`,
+    heading: `${f.title} là gì?`,
+    overview: t.intro,
+    highlights: t.highlights,
+    audience: t.audience,
+    modules: t.curriculum.map((text, i) => ({ title: `Phần ${i + 1}`, text })),
+    outcomes: t.outcomes,
+    assessment: t.assessment,
+    faq: [
+      { q: `${f.title} phù hợp với ai?`, a: t.audience.join(' ') },
+      { q: `Học ${f.title} tại ERG nhận được gì?`, a: t.outcomes.join(' ') },
+      { q: `Làm sao để được tư vấn chương trình ${f.title}?`, a: 'Phụ huynh và học viên có thể liên hệ ERG qua Zalo 0938.830.098 để được tư vấn lộ trình phù hợp với mục tiêu, độ tuổi và nền tảng hiện tại.' },
+    ],
+    facts: [
+      ...(x.cert ? [{ k: 'Chứng chỉ', v: x.cert }] : []),
+      { k: 'Nhóm', v: FIELD_GROUPS[f.group] },
+      ...(x.content ? [{ k: 'Nội dung', v: x.content }] : []),
+      { k: 'Thời lượng', v: x.time ?? 'Theo lộ trình tư vấn' },
+      ...ASK,
+    ],
+  };
+};
 
 export const FIELD_DETAILS: Record<string, FieldDetail> = Object.fromEntries(
-  FIELDS.map((f) => [f.slug, f.slug === 'mos' ? mos : placeholder(f)]),
+  FIELDS.map((f) => [f.slug, f.slug === 'mos' ? mos : fromOld(f)]),
 );

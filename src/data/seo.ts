@@ -64,3 +64,13 @@ export const FIELD_PROGRAM: Record<string, string> = {
   'ic3-gs6': 'tin-hoc-quoc-te', mos: 'tin-hoc-quoc-te', 'tin-hoc-co-ban-nang-cao': 'tin-hoc-quoc-gia',
   'lap-trinh-thieu-nhi': 'tin-hoc-thieu-nhi', 'stem-robotics': 'tin-hoc-thieu-nhi', 'tri-tue-nhan-tao': 'tri-tue-nhan-tao',
 };
+
+// Search result descriptions for the programme pages.
+export const PROGRAM_DESC: Record<string, string> = {
+  'tin-hoc-quoc-te': 'Luyện thi chứng chỉ tin học quốc tế MOS, IC3 GS6 và IC3 Spark tại TP. Hồ Chí Minh. Học theo cấu trúc đề thi, có lộ trình cho học sinh, sinh viên và người đi làm.',
+  'tin-hoc-quoc-gia': 'Ôn thi chứng chỉ ứng dụng CNTT cơ bản và nâng cao theo chuẩn Thông tư 03: Windows, Word, Excel, PowerPoint. Lớp buổi tối tại ERG, TP. Hồ Chí Minh.',
+  'tin-hoc-thieu-nhi': 'Lớp lập trình cho trẻ tại ERG, TP. Hồ Chí Minh: Scratch từ lớp 4 và Python từ lớp 6. Trẻ rèn tư duy logic và tự làm game, phim hoạt hình.',
+  'cong-dan-so': 'Khóa kỹ năng Công dân số cho học sinh Tiểu học, THCS và THPT tại ERG: an toàn thông tin, giao tiếp trên mạng, tư duy phản biện và sống cân bằng.',
+  'dien-toan-dam-may': 'Khóa học điện toán đám mây tại ERG: Cloud Administrator (AWS, Azure), DevOps Engineer và Solutions Architect, đi từ Linux và mạng đến tự động hóa triển khai.',
+  'tri-tue-nhan-tao': 'Khóa Học cùng AI cho học sinh lớp 1 đến lớp 12 tại ERG, theo bộ sách của NXB Giáo dục Việt Nam: làm quen robot, ứng dụng AI, học máy và đạo đức AI.',
+};

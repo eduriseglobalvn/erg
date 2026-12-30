@@ -3,3 +3,11 @@
 /co-hoi-nghe-nghiep/*  /tuyen-dung    301
 /cong-khai             /              301
 /cong-khai/*           /              301
+/cau-chuyen-cua-erg    /gioi-thieu/cau-chuyen-cua-erg    301
+/doi-ngu-lanh-dao    /gioi-thieu/doi-ngu-lanh-dao    301
+/doi-tac    /gioi-thieu/doi-tac    301
+/gia-tri-cot-loi    /gioi-thieu/gia-tri-cot-loi    301
+/tam-nhin-su-menh    /gioi-thieu/tam-nhin-su-menh    301
+/tuyen-dung/track/*    /tuyen-dung/theo-doi    301
+/sitemap.xml    /sitemap-index.xml    301
+/sitemap-images.xml    /sitemap-index.xml    301

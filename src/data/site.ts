@@ -49,6 +49,6 @@ export const NAV: { key: NavKey; label: string; href: string; caret: boolean }[]
 
 // Offices shown on the contact page.
 export const PLACES = [
-  { name: 'Trụ sở chính', address: 'Số 83B, Đường Hoàng Sa, Phường Tân Định, TP. Hồ Chí Minh', hotline: '0938.830.098', tel: 'tel:0938830098', email: 'info@erg.edu.vn', hours: '' },
-  { name: 'Chi nhánh – ERG Academy', address: 'Số 21 Đường Huỳnh Văn Một, Phú Thạnh, TP. Hồ Chí Minh', hotline: '0938.830.098', tel: 'tel:0938830098', email: 'daotao@erg.edu.vn', hours: 'Giờ làm việc: Thứ Hai - Thứ Bảy, 07:30 - 21:00' },
+  { name: 'Trụ sở chính', address: 'Số 83B, Đường Hoàng Sa, Phường Tân Định, TP. Hồ Chí Minh', hotline: '0938.830.098', tel: 'tel:0938830098', email: 'info@erg.edu.vn', hours: '', opens: '' },
+  { name: 'Trung tâm – ERG Academy', address: 'Số 21 Đường Huỳnh Văn Một, Phú Thạnh, TP. Hồ Chí Minh', hotline: '0938.830.098', tel: 'tel:0938830098', email: 'daotao@erg.edu.vn', hours: 'Giờ làm việc: Thứ Hai - Thứ Bảy, 07:30 - 21:00', opens: 'Mo-Sa 07:30-21:00' },
 ];

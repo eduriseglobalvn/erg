@@ -8,9 +8,9 @@ export const ABOUT_TABS = [
 export type AboutKey = (typeof ABOUT_TABS)[number]['key'];
 
 export const NAME_PARTS = [
-  { word: 'Edu', color: 'var(--navy)', label: 'Education - Giáo dục', text: 'Nền tảng cốt lõi, nơi tri thức được truyền tải bằng sự tận tâm và phương pháp sư phạm hiện đại.' },
-  { word: 'Rise', color: 'var(--red)', label: 'Rise - Vươn tầm', text: 'Sự phát triển không ngừng, khát vọng vươn lên và đổi mới sáng tạo để thích ứng với thế giới biến động.' },
-  { word: 'Global', color: 'var(--navy)', label: 'Global - Toàn cầu', text: 'Tầm nhìn quốc tế, đưa tiêu chuẩn giáo dục toàn cầu đến với người học Việt Nam.' },
+  { word: 'Edu', color: 'var(--text)', label: 'Education - Giáo dục', text: 'Nền tảng cốt lõi, nơi tri thức được truyền tải bằng sự tận tâm và phương pháp sư phạm hiện đại.' },
+  { word: 'Rise', color: 'var(--primary)', label: 'Rise - Vươn tầm', text: 'Sự phát triển không ngừng, khát vọng vươn lên và đổi mới sáng tạo để thích ứng với thế giới biến động.' },
+  { word: 'Global', color: 'var(--text)', label: 'Global - Toàn cầu', text: 'Tầm nhìn quốc tế, đưa tiêu chuẩn giáo dục toàn cầu đến với người học Việt Nam.' },
 ];
 
 export const FEATURES = [
@@ -29,20 +29,13 @@ export const VALUES = [
 
 export const VISION_TAGS = ['Chuẩn hóa quốc tế', 'Học tập trọn đời', 'Cộng đồng tri thức', 'Đổi mới sáng tạo'];
 
+// Only people and partners named on the old site; add more here as they are confirmed.
 export const LEADERS = [
-  { aria: 'Ảnh chân dung lãnh đạo', cap: 'Ảnh: chân dung lãnh đạo', name: '[HỌ VÀ TÊN LÃNH ĐẠO]', title: '[CHỨC VỤ]', bio: '[GIỚI THIỆU NGẮN: quá trình công tác, lĩnh vực chuyên môn và vai trò tại ERG.]', quote: '“[TRÍCH DẪN / TRIẾT LÝ GIÁO DỤC CỦA LÃNH ĐẠO]”' },
-  { aria: 'Ảnh chân dung', cap: 'Ảnh: chân dung', name: '[HỌ VÀ TÊN]', title: '[CHỨC VỤ]', bio: '[TIỂU SỬ NGẮN 1–2 CÂU]', quote: '' },
-  { aria: 'Ảnh chân dung', cap: 'Ảnh: chân dung', name: '[HỌ VÀ TÊN]', title: '[CHỨC VỤ]', bio: '[TIỂU SỬ NGẮN 1–2 CÂU]', quote: '' },
-  { aria: 'Ảnh chân dung', cap: 'Ảnh: chân dung', name: '[HỌ VÀ TÊN]', title: '[CHỨC VỤ]', bio: '[TIỂU SỬ NGẮN 1–2 CÂU]', quote: '' },
+  { aria: 'Ảnh chân dung Ông Bùi Quốc Việt', cap: 'Ảnh: chân dung lãnh đạo', name: 'Ông Bùi Quốc Việt', title: 'Giám đốc – Edurise Global Co., Ltd', bio: '', quote: '“Mục tiêu của Edurise Global không chỉ dừng lại ở việc cung cấp kiến thức. Chúng tôi muốn xây dựng một môi trường nơi mỗi giáo viên là một người truyền lửa, và mỗi học sinh đều có cơ hội tiếp cận công nghệ bình đẳng theo tiêu chuẩn quốc tế.”' },
 ];
 
 export const PARTNERS = [
   { name: 'Microsoft', note: 'Chứng chỉ MOS' },
   { name: 'Certiport', note: 'Chứng chỉ IC3' },
-  { name: '[TÊN ĐỐI TÁC]', note: 'Tổ chức giáo dục' },
-  { name: '[TÊN ĐỐI TÁC]', note: 'Tổ chức giáo dục' },
-  { name: '[TÊN ĐỐI TÁC]', note: 'Doanh nghiệp công nghệ' },
-  { name: '[TÊN ĐỐI TÁC]', note: 'Doanh nghiệp công nghệ' },
-  { name: '[TÊN ĐỐI TÁC]', note: 'Trường học liên kết' },
-  { name: '[TÊN ĐỐI TÁC]', note: 'Trường học liên kết' },
+  { name: 'IIG Việt Nam', note: 'Tổ chức khảo thí' },
 ];

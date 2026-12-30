@@ -11,30 +11,29 @@ const items = [
 ---
 <nav class="fc" aria-label="Liên hệ nhanh">
   {items.map((it) => (
-    <a class={`fc-btn ${it.cls}`} href={it.href} aria-label={it.label} {...(it.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>
-      {it.icon ? <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={it.icon} /></svg> : <span class="fc-txt" aria-hidden="true">{it.text}</span>}
+    <a class:list={['fc-btn', it.cls]} href={it.href} aria-label={it.label} {...(it.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}>
+      {it.icon ? <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={it.icon} /></svg> : <span class="fc-txt" aria-hidden="true">{it.text}</span>}
       <span class="fc-tip" aria-hidden="true">{it.label}</span>
     </a>
   ))}
 </nav>
 
 <style>
-  .fc { position: fixed; right: 18px; bottom: 24px; z-index: 40; display: flex; flex-direction: column; gap: 12px; }
-  .fc-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 26px; color: #FFFFFF; text-decoration: none; box-shadow: 0 10px 24px -8px rgba(0, 0, 40, 0.45); transition: transform 0.2s ease; }
+  .fc { position: fixed; right: 16px; bottom: 24px; z-index: 40; display: flex; flex-direction: column; gap: 12px; }
+  .fc-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; color: #FFFFFF; text-decoration: none; box-shadow: 0 8px 20px rgba(11, 37, 69, 0.28); transition: transform var(--t-fast) var(--ease); }
   .fc-btn:hover, .fc-btn:focus-visible { transform: scale(1.08); }
-  .fc-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .fc-tel { background: #22A94F; }
-  .fc-tel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #22A94F; animation: fc-ring 2s ease-out infinite; }
+  .fc-btn:focus-visible { border-radius: 50%; box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 6px var(--primary); }
+  .fc-btn .icon { stroke: currentColor; stroke-width: 2; }
+  /* each channel keeps its own colour in every season, so the buttons are recognised at a glance */
+  .fc-tel { background: #16A34A; }
+  .fc-tel::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border: 2px solid #16A34A; border-radius: 50%; pointer-events: none; animation: fc-ring 2s ease-out infinite; }
   .fc-zalo { background: #0068FF; }
   .fc-msg { background: linear-gradient(135deg, #0A7CFF, #A033FF 60%, #FF5280); }
-  .fc-mail { background: var(--navy); }
-  .fc-txt { font-size: 13px; font-weight: 800; }
-  .fc-tip { position: absolute; right: calc(100% + 10px); padding: 6px 10px; border-radius: 10px; background: #1B1F3B; color: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  .fc-mail { background: #D9480F; }
+  @keyframes fc-ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.55); opacity: 0; } }
+  .fc-txt { font-size: 15px; font-weight: 700; }
+  .fc-tip { position: absolute; right: calc(100% + 14px); padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); box-shadow: var(--sh-float); color: var(--text); font-size: 14px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity var(--t-fast) var(--ease); }
   .fc-btn:hover .fc-tip, .fc-btn:focus-visible .fc-tip { opacity: 1; }
-  @keyframes fc-ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.6); opacity: 0; } }
-  @media (max-width: 767px) {
-    .fc { right: 12px; bottom: 16px; gap: 10px; }
-    .fc-btn { width: 46px; height: 46px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .fc-tel::after { animation: none; } .fc-btn { transition: none; } }
+  @media (max-width: 767px) { .fc { right: 12px; bottom: 16px; gap: 10px; } .fc-btn { width: 46px; height: 46px; } .fc-txt { font-size: 13px; } }
+  @media (prefers-reduced-motion: reduce) { .fc-tel::after { display: none; } }
 </style>

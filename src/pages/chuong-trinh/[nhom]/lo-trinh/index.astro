@@ -16,85 +16,89 @@ const head = ['Giai đoạn', 'Thời gian', 'Trọng tâm', 'Đánh giá', 'K�
 <ProgramLayout
   title={r.title} description={r.text} nhom={nhom!} firstCourse={g.courses[0].slug} current="roadmap"
   crumbs={[{ label: 'Trang chủ', href: '/' }, { label: p.title, href: base }, { label: 'Lộ trình' }]}
-  heading={r.title} lead={r.text} topic={g.topic}
+  heading={r.title} lead={r.text}
 >
-  <section class="pg-sec">
-    <div class="pg-wrap">
-      <div class="pg-head">
-        <span class="pg-pill">{r.eyebrow}</span>
-        <h2 class="pg-h2">{r.heading}</h2>
-        <p class="pg-p clamp-3">{r.lead}</p>
+  <section class="section">
+    <div class="container">
+      <div class="sec-head">
+        <div>
+          <h2 class="t-h2">{r.heading}</h2>
+          <p class="t-lead clamp-3">{r.lead}</p>
+        </div>
       </div>
-      <ol class="pg-grid pg-c3 pg-cap" id="stages" style="margin: 0; padding: 0; list-style: none">
+      <ol class="stages pg-cap" id="stages">
         {r.stages.map((s, i) => (
-          <li class="pg-card pg-card--sm">
-            <span class:list={['pg-ico pg-ico--round', i === r.stages.length - 1 && 'last']} style="font-size: 16px">{i + 1}</span>
-            <div class="pg-body">
-              <span class="pg-month">{s.month}</span>
-              <h3 class="pg-ct" style="line-height: 1.3">{s.title}</h3>
-              <p class="pg-cd c1" style="flex: 1">{s.text}</p>
-              <div class="chips">
-                {s.chips.map((c) => <span class="pg-chip">{c}</span>)}
+          <li class="stage">
+            <div class="when">
+              <span class="n num" aria-hidden="true">{i + 1}</span>
+              <span class="month">{s.month}</span>
+            </div>
+            <div class="what">
+              <h3 class="t-h3">{s.title}</h3>
+              <p class="t-body">{s.text}</p>
+              <div class="chips only-desktop">
+                {s.chips.map((c) => <span class="badge badge--neutral">{c}</span>)}
               </div>
             </div>
           </li>
         ))}
       </ol>
-      {r.stages.length > 4 && <button type="button" class="pg-more only-mobile" data-reveal="stages">Xem tất cả {r.stages.length} mốc</button>}
+      {r.stages.length > 4 && <button type="button" class="btn btn--outline btn--block only-mobile pg-more" data-reveal="stages">Xem tất cả {r.stages.length} mốc</button>}
     </div>
   </section>
 
-  <section class="pg-panel-o">
-    <div class="pg-panel">
-      <div class="pg-wrap">
-        <div class="pg-head">
-          <span class="pg-pill">So sánh giai đoạn</span>
-          <h2 class="pg-h2">Bốn giai đoạn trong một nhìn</h2>
-        </div>
-        <div class="tbl">
-          <table>
-            <thead>
-              <tr>{head.map((h) => <th scope="col">{h}</th>)}</tr>
-            </thead>
-            <tbody>
-              {r.rows.map((x) => (
-                <tr>
-                  <th scope="row">{x.stage}</th>
-                  <td>{x.time}</td><td>{x.focus}</td><td>{x.check}</td>
-                  <td class="out">{x.out}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+  <section class="section">
+    <div class="container">
+      <div class="sec-head"><div><h2 class="t-h2">Bốn giai đoạn trong một nhìn</h2></div></div>
+      <div class="card tbl">
+        <table class="table">
+          <thead>
+            <tr>{head.map((h) => <th scope="col">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {r.rows.map((x) => (
+              <tr>
+                <th scope="row">{x.stage}</th>
+                <td>{x.time}</td><td>{x.focus}</td><td>{x.check}</td>
+                <td class="out">{x.out}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 
-  <section class="pg-cta-o">
-    <div class="pg-cta">
-      <div class="pg-cta-t">
-        <h2 class="pg-h2">{r.ctaTitle}</h2>
-        <p class="clamp-3">{r.ctaText}</p>
-      </div>
-      <div class="pg-actions" style="margin: 0">
-        <a class="pg-btn-w" href="/lien-he">Đăng ký tư vấn</a>
-        <a class="btn btn--glass" href={`tel:${CONTACT.hotlineTel}`} style="padding: 0 26px">Gọi {CONTACT.hotline}</a>
+  <section class="section">
+    <div class="container pg-cta">
+      <h2 class="t-h2">{r.ctaTitle}</h2>
+      <p class="t-lead clamp-3">{r.ctaText}</p>
+      <div class="hero-actions">
+        <a class="btn btn--lg btn--primary" href="/lien-he">Đăng ký tư vấn</a>
+        <a class="btn btn--lg btn--outline" href={`tel:${CONTACT.hotlineTel}`}>Gọi {CONTACT.hotline}</a>
       </div>
     </div>
   </section>
 </ProgramLayout>
 
 <style>
-  .last { background: linear-gradient(145deg, var(--red-bright) 0%, var(--red) 100%); box-shadow: 0 12px 20px -10px color-mix(in srgb, var(--red) 70%, transparent), inset 0 1px 0 rgba(255,255,255,0.4); }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .tbl { overflow-x: auto; border-radius: 24px; background: #FFFFFF; box-shadow: var(--pg-shadow); }
-  .tbl table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14.5px; }
-  .tbl thead th { text-align: left; padding: 16px 18px; background: var(--tint-5); color: var(--navy); font-size: 13px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
-  .tbl tbody th { text-align: left; padding: 16px 18px; border-bottom: 1px solid #EEF1F7; font-weight: 700; vertical-align: top; }
-  .tbl td { padding: 16px 18px; border-bottom: 1px solid #EEF1F7; color: #4A5578; vertical-align: top; }
-  .tbl td.out { color: #0F1738; font-weight: 600; }
-  .pg-ct { font-size: var(--pg-ct); }
-  @media (min-width: 768px) { .pg-ct { font-size: 19px; } }
-  @media (max-width: 767px) { .chips { display: none; } .c1 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 1; } }
+  .stages { margin: 0; padding: 0; list-style: none; }
+  .stage { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; padding: 40px 0; border-top: 1px solid var(--border-strong); }
+  .when, .what { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+  .n { font-size: 72px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; color: var(--primary); }
+  .month { font-size: 20px; line-height: 1.4; font-weight: 600; color: var(--text); }
+  .what .t-h3 { font-size: 28px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .tbl { padding: 8px 12px; overflow-x: auto; }
+  .tbl table { min-width: 760px; font-size: 16px; }
+  .tbl th, .tbl td { padding: 20px 16px; }
+  .tbl thead th { background: none; font-size: 14px; }
+  .tbl tbody th, .tbl .out { background: none; font-size: 16px; font-weight: 600; color: var(--text); }
+  @media (max-width: 767px) {
+    .stage { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 0; }
+    .when { flex-direction: row; align-items: center; gap: 16px; }
+    .n { font-size: 40px; }
+    .month { font-size: 17px; }
+    .what .t-h3 { font-size: 20px; }
+  }
 </style>

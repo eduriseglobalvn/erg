@@ -46,6 +46,8 @@ Các subdomain cũ phải chuyển hướng 301 bằng **Bulk Redirects** trong 
 | ai.erg.edu.vn | https://erg.edu.vn/chuong-trinh/tri-tue-nhan-tao |
 | tuyendung.erg.edu.vn | https://erg.edu.vn/tuyen-dung |
 
+Trên Vercel, các chuyển hướng subdomain này nằm sẵn trong `vercel.json` (theo host), không cần Bulk Redirects.
+
 Forum đã ngừng; CMS chuyển sang `erg-system`.
 
 ## Giới hạn hiện tại
